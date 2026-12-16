@@ -630,9 +630,18 @@ body[data-error]:after {
     padding-top: 14px;
   }
   #logo {
-    font-size: 16px;
+    min-height: 35px;
+    font-size: clamp(14px, 4.4vw, 20px);
   }
-  #logo svg,
+  #logo b {
+    display: inline;
+  }
+  #logo svg {
+    display: none;
+  }
+  .profile {
+    gap: 14px;
+  }
   .profile strong {
     width: 35px;
     height: 35px;
