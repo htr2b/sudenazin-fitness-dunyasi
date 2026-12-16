@@ -125,6 +125,7 @@ const blank = () => ({
   moves: [],
   cardio: [],
   machines: [],
+  cardioNote: "",
   enabled: false,
 });
 function week() {
@@ -176,6 +177,8 @@ function details() {
  <div class="tags">${d.moves.map((s, i) => `<button data-remove="${i}">${esc(s)} ${icon("x", 15)}</button>`).join("")}</div>
  <button class="row" id="switch" role="switch" aria-checked="${d.enabled}">${icon("heart-pulse", 25)} Kardiyo<i class="end"></i></button>
  ${d.enabled ? `<div class="grid">${options("cardio", Object.keys(cardio), d)}</div>${d.cardio.includes("Salon kardiyo") ? `<h3>Salon kardiyo türü</h3><div class="grid parts">${options("machines", machines, d)}</div>` : ""}` : ""}
+ ${d.enabled ? `<h3><label for="cardioNote">Kardiyo açıklaması</label></h3>
+ <textarea id="cardioNote" rows="3" placeholder="Örn. 20 dakika yürüyüş, 10 dakika bisiklet">${esc(d.cardioNote ?? "")}</textarea>` : ""}
  </fieldset>
  ${selected > today ? "" : `<p class="note">${db.days[selected] ? icon("circle-check", 17) + " Antrenman kaydedildi" : icon("info", 17) + " Seçim yaptığında gün otomatik işaretlenir."}</p>`}</section>`;
 }
@@ -303,13 +306,18 @@ $("content").onclick = (e) => {
   if (day && matchMedia("(max-width:760px)").matches)
     document.querySelector(".detail").scrollIntoView({ behavior: "smooth" });
 };
+$("content").oninput = (e) => {
+  if (e.target.id !== "cardioNote") return;
+  db.days[selected].cardioNote = e.target.value;
+  save();
+};
 $("content").onchange = (e) => {
   let k = e.target.dataset.check;
   if (!k) return;
   let d = db.days[k];
   if (
     d &&
-    (d.parts.length || d.moves.length || d.enabled) &&
+    (d.parts.length || d.moves.length || d.enabled || d.cardioNote) &&
     !confirm("Bu günün antrenman detayları da silinsin mi?")
   ) {
     e.target.checked = true;
