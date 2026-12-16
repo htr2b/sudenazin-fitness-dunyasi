@@ -106,6 +106,7 @@ header {
   position: relative;
 }
 #logo {
+  text-align: left;
   font-weight: 800;
   font-size: 24px;
   letter-spacing: -1.1px;
@@ -553,6 +554,16 @@ body[data-error]:after {
   color: white;
   content: attr(data-error);
 }
+@media (max-width: 1180px) {
+  #logo {
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
+  #logo b {
+    display: block;
+  }
+}
 @media (max-width: 1000px) {
   .card {
     padding: 19px;
@@ -619,7 +630,7 @@ body[data-error]:after {
     padding-top: 14px;
   }
   #logo {
-    font-size: 21px;
+    font-size: 16px;
   }
   #logo svg,
   .profile strong {
