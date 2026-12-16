@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FitGünlük • Sudenaz’ın Fitness Dünyası</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/icons.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <button id="logo" aria-label="Ana sayfa">
+          <span data-i="dumbbell"></span>Fit<b>Günlük</b>
+        </button>
+        <nav>
+          <button id="agenda" class="active">
+            <span data-i="calendar-days"></span>Ajandam</button
+          ><button id="stats">
+            <span data-i="chart-no-axes-combined"></span>Gelişimim
+          </button>
+        </nav>
+        <div class="profile">
+          <button id="settings" aria-label="Üyelik ayarları">
+            <span data-i="settings"></span></button
+          ><strong>S</strong>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div class="intro">
+          <div id="today"></div>
+          <h1>Merhaba, <em>Sudenaz!</em></h1>
+          <p>Bugün kendin için bir adım daha at.</p>
+        </div>
+        <img src="assets/shoe.svg" alt="" />
+        <button id="member"></button>
+      </section>
+      <div id="content"></div>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
