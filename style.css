@@ -477,6 +477,23 @@ input::placeholder {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+.fitness {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fitness input {
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  accent-color: var(--purple);
+}
+.fitness + .note {
+  margin-top: 5px;
+}
 #switch {
   width: 100%;
   border-top: 1px solid var(--line);

@@ -37,6 +37,11 @@ function notify(msg) {
   clearTimeout(timer);
   timer = setTimeout(() => ($("toast").textContent = ""), 3000);
 }
+function isFitness(d) {
+  return typeof d.fitness === "boolean"
+    ? d.fitness
+    : d.parts.length > 0 || d.moves.length > 0;
+}
 function membership() {
   let m = db.member,
     count = 0,
@@ -44,7 +49,7 @@ function membership() {
     days = "—";
   if (m) {
     count = Object.keys(db.days).filter(
-      (k) => k >= m.start && k <= m.end && k <= today,
+      (k) => k >= m.start && k <= m.end && k <= today && isFitness(db.days[k]),
     ).length;
     days = Math.max(0, Math.round((date(m.end) - date(today)) / 86400000));
     left = today > m.end || today < m.start ? 0 : Math.max(0, m.total - count);
@@ -72,7 +77,7 @@ $("member").onclick = () => {
   let m = db.member;
   openForm(
     "Üyelik bilgileri",
-    `<p>Başlangıç ve bitiş arasındaki her işaretli gün bir giriş hakkı kullanır. Bitiş günü sayaç 0 gün gösterir.</p>
+    `<p>Yalnızca “Fitness yaptım” işaretli günlerde bir giriş düşer. Aynı gün kardiyo da yaparsan ek giriş düşmez. Bitiş günü sayaç 0 gün gösterir.</p>
  <label>Toplam giriş hakkı<input type="number" name="total" required min="0" max="9999" placeholder="Örn. 24" value="${m?.total ?? ""}"></label>
  <label>Başlangıç tarihi<input type="date" required name="start" value="${m?.start || today}"></label>
  <label>Bitiş tarihi<input type="date" required name="end" value="${m?.end || ""}"></label><small id="warning"></small>`,
@@ -154,9 +159,11 @@ function details() {
   return `<section class="card detail"><div class="row"><i class="tile orange">${icon("dumbbell", 23)}</i><h2>Antrenmanım</h2><span class="end stamp">${short(selected)}, ${day(selected)}</span></div>
  ${selected > today ? "<p>Bu gün geldiğinde antrenmanını kaydedebilirsin.</p>" : ""}
  <fieldset ${selected > today ? "disabled" : ""}>
+ <label class="fitness"><input id="fitness" type="checkbox" ${isFitness(d) ? "checked" : ""}>Fitness yaptım</label>
+ <p class="note">${isFitness(d) ? "Bu gün 1 fitness girişi sayılır." : "Sadece kardiyo yaparsan giriş hakkın azalmaz."}</p>
  <h3>Hangi bölgeleri çalıştın?</h3>
  <div class="grid parts">${options("parts", Object.keys(parts), d)}</div>
- <h3>Egzersiz ekle</h3>
+ <h3>Fitness egzersizi ekle</h3>
  <form id="add" class="row"><input aria-label="Egzersiz" maxlength="90" id="move" placeholder="Örn. Hip thrust, squat..." required><button class="primary" aria-label="Ekle">${icon("plus", 24)}</button></form>
  <div class="tags">${d.moves.map((s, i) => `<button data-remove="${i}">${esc(s)} ${icon("x", 15)}</button>`).join("")}</div>
  <button class="row" id="switch" role="switch" aria-checked="${d.enabled}">${icon("heart-pulse", 25)} Kardiyo<i class="end"></i></button>
@@ -249,7 +256,10 @@ function render() {
 function editDay(fn, clear = false) {
   const draft = $("move").value;
   let d = (db.days[selected] ??= blank());
+  const hadDetails = d.parts.length > 0 || d.moves.length > 0;
   fn(d);
+  const hasDetails = d.parts.length > 0 || d.moves.length > 0;
+  if (hadDetails !== hasDetails) delete d.fitness;
   save();
   render();
   if (!clear) $("move").value = draft;
@@ -300,12 +310,18 @@ $("content").oninput = (e) => {
   save();
 };
 $("content").onchange = (e) => {
+  if (e.target.id === "fitness") {
+    return editDay((d) => {
+      d.fitness = e.target.checked;
+      if (d.fitness === (d.parts.length > 0 || d.moves.length > 0)) delete d.fitness;
+    });
+  }
   let k = e.target.dataset.check;
   if (!k) return;
   let d = db.days[k];
   if (
     d &&
-    (d.parts.length || d.moves.length || d.enabled || d.cardioNote) &&
+    (d.fitness || d.parts.length || d.moves.length || d.enabled || d.cardioNote) &&
     !confirm("Bu günün antrenman detayları da silinsin mi?")
   ) {
     e.target.checked = true;
