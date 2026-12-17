@@ -782,3 +782,60 @@ body[data-error]:after {
     font-size: 10px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#login {
+  width: min(410px, 92%);
+  margin: 5vh auto;
+  text-align: center;
+}
+#login img {
+  width: 180px;
+}
+#login label {
+  display: block;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 18px;
+}
+#login input {
+  margin-top: 6px;
+}
+#login button,
+dialog > button {
+  width: 100%;
+  margin-top: 16px;
+}
+#login p,
+dialog p,
+.sync {
+  font-size: 13px;
+}
+#authError,
+#panelError {
+  color: #b93213;
+}
+#mode,
+#backups,
+dialog > button:not(.primary) {
+  color: var(--purple);
+}
+.sync {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -5px 5px 16px;
+  color: #695e7b;
+}
+#backups {
+  gap: 6px;
+}
+#backups svg {
+  width: 16px;
+}
+button:disabled {
+  opacity: 0.6;
+}

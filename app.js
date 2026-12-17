@@ -37,22 +37,6 @@ function notify(msg) {
   clearTimeout(timer);
   timer = setTimeout(() => ($("toast").textContent = ""), 3000);
 }
-try {
-  db = JSON.parse(localStorage.getItem("fitgunluk-v1")) || db;
-} catch {
-  storage = false;
-}
-function save() {
-  try {
-    if (!storage) throw Error();
-    localStorage.setItem("fitgunluk-v1", JSON.stringify(db));
-  } catch {
-    storage = false;
-    document.body.dataset.error =
-      "Veriler saklanamıyor. Tarayıcı depolama iznini kontrol et.";
-  }
-}
-if (!storage) save();
 function membership() {
   let m = db.member,
     count = 0,
@@ -80,11 +64,11 @@ function openForm(title, html, submit) {
     modal.close();
     save();
     render();
-    notify("Kaydedildi");
+    if (storage) notify("Bilgiler güncellendi");
   };
   modal.showModal();
 }
-$("settings").onclick = $("member").onclick = () => {
+$("member").onclick = () => {
   let m = db.member;
   openForm(
     "Üyelik bilgileri",
@@ -177,10 +161,14 @@ function details() {
  <div class="tags">${d.moves.map((s, i) => `<button data-remove="${i}">${esc(s)} ${icon("x", 15)}</button>`).join("")}</div>
  <button class="row" id="switch" role="switch" aria-checked="${d.enabled}">${icon("heart-pulse", 25)} Kardiyo<i class="end"></i></button>
  ${d.enabled ? `<div class="grid">${options("cardio", Object.keys(cardio), d)}</div>${d.cardio.includes("Salon kardiyo") ? `<h3>Salon kardiyo türü</h3><div class="grid parts">${options("machines", machines, d)}</div>` : ""}` : ""}
- ${d.enabled ? `<h3><label for="cardioNote">Kardiyo açıklaması</label></h3>
- <textarea id="cardioNote" rows="3" placeholder="Örn. 20 dakika yürüyüş, 10 dakika bisiklet">${esc(d.cardioNote ?? "")}</textarea>` : ""}
+ ${
+   d.enabled
+     ? `<h3><label for="cardioNote">Kardiyo açıklaması</label></h3>
+ <textarea id="cardioNote" rows="3" placeholder="Örn. 20 dakika yürüyüş, 10 dakika bisiklet">${esc(d.cardioNote ?? "")}</textarea>`
+     : ""
+ }
  </fieldset>
- ${selected > today ? "" : `<p class="note">${db.days[selected] ? icon("circle-check", 17) + " Antrenman kaydedildi" : icon("info", 17) + " Seçim yaptığında gün otomatik işaretlenir."}</p>`}</section>`;
+ ${selected > today ? "" : `<p class="note">${db.days[selected] ? icon("circle-check", 17) + " Antrenman işaretlendi" : icon("info", 17) + " Seçim yaptığında gün otomatik işaretlenir."}</p>`}</section>`;
 }
 const fields = ["Kilo", "Bel", "Kalça", "Göğüs", "Kol", "Bacak", "Omuz"];
 const unit = (f) => (f === "Kilo" ? "kg" : "cm");
@@ -356,4 +344,4 @@ setInterval(() => {
     render();
   }
 }, 30000);
-render();
+startStorage();
